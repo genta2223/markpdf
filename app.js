@@ -776,8 +776,9 @@ function resolvePdfFilename() {
 }
 
 /**
- * html2pdf.js を用いて #preview-content を等倍（A4幅 210mm / 本文幅 170mm・高解像度 scale:2）で
- * クライアントサイド PDF 変換し、直接ファイルダウンロードさせる
+ * 画面上の親コンテナ余白・スクロール位置・--preview-zoom の影響を一切受けないよう、
+ * document.body 直下に A4 幅（794px）固定の画面外クリーン・クローンを一時生成し、
+ * html2pdf.js で左右均等・見切れゼロの A4 PDF を直接生成・ダウンロードする
  */
 async function exportDirectPdf() {
   if (isGeneratingPdf) return;
@@ -794,31 +795,57 @@ async function exportDirectPdf() {
   btnPrint.textContent = '⏳ PDF生成中...';
   if (saveStatus) saveStatus.textContent = '⏳ PDF生成中...';
 
-  const savedScrollX = window.scrollX || 0;
-  const savedScrollY = window.scrollY || 0;
-  const previousZoom = previewPage.style.getPropertyValue('--preview-zoom');
+  let sandbox = null;
 
   try {
-    // 一時的にスクロール位置を先頭へ戻し、--preview-zoom を等倍 100%・A4基準幅に展開
-    window.scrollTo(0, 0);
-    document.documentElement.classList.add('generating-pdf');
-    previewPage.style.setProperty('--preview-zoom', '1');
+    // 1. document.body 直下に一時的な画面外クリーン・コンテナ（794px固定）を構築
+    sandbox = document.createElement('div');
+    sandbox.className = 'pdf-clean-sandbox no-print';
+    sandbox.setAttribute('aria-hidden', 'true');
 
-    // レイアウト再計算を確実に反映させるため2フレーム待機
+    // 2. 現在のテーマクラス（theme-business / theme-academic / theme-simple）と .a4-page を引き継いだクローンを作成
+    const selectedTheme = (themeSelect && themeSelect.value) ? themeSelect.value : 'business';
+    const cleanClone = previewPage.cloneNode(true);
+    cleanClone.removeAttribute('id');
+    cleanClone.style.removeProperty('--preview-zoom');
+    cleanClone.className = `a4-page theme-${selectedTheme} pdf-clean-clone`;
+
+    const clonedBody = cleanClone.querySelector('#preview-content');
+    if (clonedBody) {
+      clonedBody.removeAttribute('id');
+    }
+
+    sandbox.appendChild(cleanClone);
+    document.body.appendChild(sandbox);
+
+    // クローン内の画像デコードとレイアウト確定を待機
+    const clonedImgs = Array.from(cleanClone.querySelectorAll('img'));
+    await Promise.all(clonedImgs.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise((res) => {
+        img.onload = res;
+        img.onerror = res;
+      });
+    }));
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     const filename = resolvePdfFilename();
     const opt = {
-      margin: [18, 20, 20, 20], // 上18mm, 左20mm, 下20mm, 右20mm（@page と同一余白）
+      // 左右余白（各20mm ≒ 75px）は 794px クローン内部の box-sizing: border-box パディングで均等確保し、
+      // 上下余白（上18mm・下20mm）のみ jsPDF ページマージンで全ページに付与することで座標ズレを完全排除
+      margin: [18, 0, 20, 0],
       filename: filename,
       image: { type: 'jpeg', quality: 0.95 },
       html2canvas: {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
+        windowWidth: 794,
+        width: 794,
+        x: 0,
+        y: 0,
         scrollX: 0,
         scrollY: 0,
-        windowWidth: 1024
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff'
       },
       jsPDF: {
         unit: 'mm',
@@ -832,8 +859,8 @@ async function exportDirectPdf() {
       }
     };
 
-    // PDFオブジェクトを生成し、各ページ下部中央にページ番号（1 / N）を印字してから直接ダウンロード
-    const worker = window.html2pdf().set(opt).from(previewContent).toPdf();
+    // 3. クリーン・クローンから PDF を生成し、各ページ下部中央にページ番号（1 / N）を印字
+    const worker = window.html2pdf().set(opt).from(cleanClone).toPdf();
     const pdf = await worker.get('pdf');
     const totalPages = pdf.internal.getNumberOfPages();
     pdf.setFontSize(9);
@@ -863,13 +890,10 @@ async function exportDirectPdf() {
     if (saveStatus) saveStatus.textContent = '⚠️ PDF生成エラー';
     alert('PDFの生成中にエラーが発生しました。もう一度お試しください。');
   } finally {
-    // 元の縮小フィット倍率・スクロール位置・ボタン表示へ確実に復元
-    document.documentElement.classList.remove('generating-pdf');
-    if (previousZoom) {
-      previewPage.style.setProperty('--preview-zoom', previousZoom);
+    // 4. 一時クリーン・コンテナを確実に破棄し、ボタン状態を復元（画面側プレビューは一切揺れない）
+    if (sandbox && sandbox.parentNode) {
+      sandbox.parentNode.removeChild(sandbox);
     }
-    updatePreviewScale();
-    window.scrollTo(savedScrollX, savedScrollY);
     btnPrint.disabled = false;
     btnPrint.innerHTML = originalBtnHtml;
     isGeneratingPdf = false;
