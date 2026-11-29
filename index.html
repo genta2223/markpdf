@@ -358,7 +358,7 @@
         <button id="btn-save-md" class="secondary-btn" title="現在の内容を .md ファイルとしてダウンロード">💾 保存</button>
         <button id="btn-load-sample" class="secondary-btn" title="サンプルレポートを復元">📄 サンプル</button>
         <button id="btn-clear" class="secondary-btn" title="内容をすべてクリア">🗑️ クリア</button>
-        <button id="btn-print" class="primary-btn" title="A4サイズでPDF保存（URLや日時は自動消去され、下部中央にページ番号のみ印字されます）">
+        <button id="btn-print" class="primary-btn" title="PCは高品質ベクター印刷を起動（Shift+クリックで直接PDFダウンロード）／スマホ・アプリ内ブラウザは自動で直接PDFダウンロード">
           <span class="btn-icon">🖨️</span> PDF保存
         </button>
       </div>
@@ -451,9 +451,10 @@
     </footer>
   </div>
 
-  <!-- CDN スクリプト（marked.js + DOMPurify） -->
+  <!-- CDN スクリプト（marked.js + DOMPurify + html2pdf.js / すべて完全ブラウザ内処理） -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" integrity="sha384-aBc0BOllaGWrQx51DYt978St/L7B+21jzNGc4N/jnGD0NxGwj8S/ftRgW0AkXIak" crossorigin="anonymous"></script>
   <script src="app.js"></script>
 </body>
 </html>

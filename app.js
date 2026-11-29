@@ -678,16 +678,169 @@ themeSelect.addEventListener('change', () => {
   localStorage.setItem('markpdf_theme', selectedTheme);
 });
 
-// PDF として保存（印刷）
-document.getElementById('btn-print').addEventListener('click', () => {
-  window.print();
+// --- PDF ハイブリッド出力（PCはベクター印刷 / スマホ・アプリ内ブラウザは直接PDFダウンロード） ---
+const btnPrint = document.getElementById('btn-print');
+let isGeneratingPdf = false;
+
+/**
+ * スマホ・タブレット（768px以下 / Android / iOS / iPadOS）、SNSアプリ内ブラウザ（WebView）、
+ * または window.print 非対応環境かどうかを判定する
+ */
+function shouldUseDirectPdfDownload() {
+  if (typeof window.print !== 'function') {
+    return true;
+  }
+  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+    return true;
+  }
+  if (navigator.userAgentData && navigator.userAgentData.mobile) {
+    return true;
+  }
+  const ua = navigator.userAgent || '';
+  const isMobileOrTabletUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+    (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const isInAppWebView = /(Line\/|Instagram|FBAN|FBAV|FB_IAB|Twitter|MicroMessenger|BytedanceWebview|TikTok|Slack|Discord|;\s*wv\))/i.test(ua);
+  return isMobileOrTabletUA || isInAppWebView;
+}
+
+/**
+ * プレビュー先頭の見出しから安全な PDF ファイル名を生成する
+ */
+function resolvePdfFilename() {
+  const headingEl = previewContent.querySelector('h1, h2');
+  if (headingEl && headingEl.textContent) {
+    const cleaned = headingEl.textContent
+      .trim()
+      .replace(/[\\/:*?"<>|\r\n\t]+/g, '_')
+      .replace(/\s+/g, '_')
+      .slice(0, 48);
+    if (cleaned.length > 0) {
+      return `${cleaned}.pdf`;
+    }
+  }
+  return 'markpdf_document.pdf';
+}
+
+/**
+ * html2pdf.js を用いて #preview-content を等倍（A4幅 210mm / 本文幅 170mm・高解像度 scale:2）で
+ * クライアントサイド PDF 変換し、直接ファイルダウンロードさせる
+ */
+async function exportDirectPdf() {
+  if (isGeneratingPdf) return;
+  if (typeof window.html2pdf !== 'function') {
+    if (typeof window.print === 'function') {
+      window.print();
+    }
+    return;
+  }
+
+  isGeneratingPdf = true;
+  const originalBtnHtml = btnPrint.innerHTML;
+  btnPrint.disabled = true;
+  btnPrint.textContent = '⏳ PDF生成中...';
+  if (saveStatus) saveStatus.textContent = '⏳ PDF生成中...';
+
+  const savedScrollX = window.scrollX || 0;
+  const savedScrollY = window.scrollY || 0;
+  const previousZoom = previewPage.style.getPropertyValue('--preview-zoom');
+
+  try {
+    // 一時的にスクロール位置を先頭へ戻し、--preview-zoom を等倍 100%・A4基準幅に展開
+    window.scrollTo(0, 0);
+    document.documentElement.classList.add('generating-pdf');
+    previewPage.style.setProperty('--preview-zoom', '1');
+
+    // レイアウト再計算を確実に反映させるため2フレーム待機
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    const filename = resolvePdfFilename();
+    const opt = {
+      margin: [18, 20, 20, 20], // 上18mm, 左20mm, 下20mm, 右20mm（@page と同一余白）
+      filename: filename,
+      image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: 1024
+      },
+      jsPDF: {
+        unit: 'mm',
+        format: 'a4',
+        orientation: 'portrait'
+      },
+      pagebreak: {
+        mode: ['css', 'legacy'],
+        before: '.auto-page-break',
+        avoid: ['.keep-with-next', 'figure', 'table', 'pre', 'blockquote', 'tr', 'h1', 'h2', 'h3', 'h4']
+      }
+    };
+
+    // PDFオブジェクトを生成し、各ページ下部中央にページ番号（1 / N）を印字してから直接ダウンロード
+    const worker = window.html2pdf().set(opt).from(previewContent).toPdf();
+    const pdf = await worker.get('pdf');
+    const totalPages = pdf.internal.getNumberOfPages();
+    pdf.setFontSize(9);
+    pdf.setTextColor(100, 116, 139); // #64748b
+    for (let i = 1; i <= totalPages; i++) {
+      pdf.setPage(i);
+      pdf.text(`${i} / ${totalPages}`, 105, 287, { align: 'center' });
+    }
+
+    const pdfBlob = pdf.output('blob');
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+
+    if (saveStatus) saveStatus.textContent = '✅ PDFダウンロード完了';
+  } catch (err) {
+    console.error('Direct PDF generation error:', err);
+    if (saveStatus) saveStatus.textContent = '⚠️ PDF生成エラー';
+    alert('PDFの生成中にエラーが発生しました。もう一度お試しください。');
+  } finally {
+    // 元の縮小フィット倍率・スクロール位置・ボタン表示へ確実に復元
+    document.documentElement.classList.remove('generating-pdf');
+    if (previousZoom) {
+      previewPage.style.setProperty('--preview-zoom', previousZoom);
+    }
+    updatePreviewScale();
+    window.scrollTo(savedScrollX, savedScrollY);
+    btnPrint.disabled = false;
+    btnPrint.innerHTML = originalBtnHtml;
+    isGeneratingPdf = false;
+  }
+}
+
+btnPrint.addEventListener('click', (e) => {
+  // スマホ・タブレット・アプリ内ブラウザ、または PC での Shift+クリック時は直接PDFダウンロード
+  if (e.shiftKey || shouldUseDirectPdfDownload()) {
+    exportDirectPdf();
+    return;
+  }
+  try {
+    window.print();
+  } catch (err) {
+    exportDirectPdf();
+  }
 });
 
-// ショートカットキー対応 (エディタ表示中のみ Ctrl+P で即印刷)
+// ショートカットキー対応 (エディタ表示中のみ Ctrl+P で出力)
 window.addEventListener('keydown', (e) => {
   if (document.documentElement.classList.contains('route-app') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
     e.preventDefault();
-    window.print();
+    if (shouldUseDirectPdfDownload()) {
+      exportDirectPdf();
+    } else {
+      window.print();
+    }
   }
 });
 

@@ -1119,6 +1119,13 @@ button {
   background-color: #1d4ed8;
 }
 
+.primary-btn:disabled {
+  background-color: #93c5fd;
+  border-color: #93c5fd;
+  cursor: wait;
+  opacity: 0.9;
+}
+
 .secondary-btn {
   background-color: #ffffff;
   color: #374151;
@@ -1907,6 +1914,42 @@ pre code {
 .theme-simple table th, .theme-simple table td { border: 1px solid #999; padding: 6px 8px; }
 .theme-simple blockquote { border-left: 3px solid #999; padding-left: 10px; color: #444; }
 .theme-simple pre { background-color: #f4f4f4; border: 1px solid #ccc; padding: 10px; }
+
+/* ========================================================
+   スマホ・アプリ内ブラウザでの直接PDF生成（html2pdf.js）用一時100%展開
+======================================================== */
+html.generating-pdf .preview-pane,
+html.generating-pdf .preview-scroll-wrapper {
+  overflow: visible !important;
+  width: 210mm !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+html.generating-pdf .a4-page {
+  zoom: 1 !important;
+  transform: none !important;
+  width: 210mm !important;
+  min-height: 0 !important;
+  padding: 0 20mm !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  background-color: #ffffff !important;
+}
+
+html.generating-pdf #preview-content {
+  width: 170mm !important;
+  margin: 0 !important;
+}
+
+html.generating-pdf .auto-page-break::before {
+  display: none !important;
+}
+
+html.generating-pdf .auto-page-break {
+  margin-top: 0 !important;
+}
 
 /* ========================================================
    A4 印刷時（@media print）の高品質スタイル
