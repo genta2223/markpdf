@@ -239,7 +239,7 @@ function setupMarked() {
     }
 
     const captionHtml = text ? `<figcaption>${text}</figcaption>` : '';
-    return `<figure class="content-figure"><img src="${href}" alt="${text}"${title} loading="lazy">${captionHtml}</figure>`;
+    return `<figure class="content-figure"><img src="${href}" alt="${text}"${title}>${captionHtml}</figure>`;
   };
 
   marked.use({
@@ -333,6 +333,9 @@ function renderMarkdown() {
   previewContent.innerHTML = cleanHtml;
   charCount.textContent = `${mdText.length} 文字`;
 
+  // 見出し（H1〜H4）と直後の画像・表を <div class="keep-with-next"> でグループ化（改ページ分断防止）
+  groupHeadingsWithMedia();
+
   // 「1ページ1画像」の自動改ページ制約を適用
   enforceOneImagePerPage();
 
@@ -342,10 +345,55 @@ function renderMarkdown() {
 }
 
 /**
- * プレビュー内の画像要素および見出しを走査し、
- * 1. 2枚目以降の画像、またはページ境界を跨ぐ画像の直前に改ページクラスを付与
- * 2. 画像の直前に見出し（H1〜H4）がある場合、見出しの直前に改ページクラスを付与し、
- *    見出しと画像が必ず同一ページにセットで配置されるように制御する
+ * 見出し（H1〜H4）の直後に画像（figure / img）や表（table）が続く場合、
+ * 空の <p> タグを除去したうえで <div class="keep-with-next"> でグループ化し、
+ * 見出しだけ前のページに取り残される分断を確実に防止する
+ */
+function groupHeadingsWithMedia() {
+  // marked.js が <p><figure>...</figure></p> を出力した際に HTML5 パーサーが生成する空の <p></p> を除去
+  previewContent.querySelectorAll('p').forEach(p => {
+    if (p.textContent.trim() === '' && p.children.length === 0) {
+      p.remove();
+    }
+  });
+
+  function isGroupableTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    if (tag === 'FIGURE' || tag === 'TABLE' || tag === 'IMG') {
+      return true;
+    }
+    if (tag === 'P' && el.querySelector('img, figure, table') && el.textContent.trim() === '') {
+      return true;
+    }
+    if (el.classList && el.classList.contains('keep-with-next')) {
+      return true;
+    }
+    return false;
+  }
+
+  // 連続する見出し（例: H2 -> H3 -> Figure）にも対応できるよう逆順で走査
+  const headings = Array.from(previewContent.querySelectorAll('h1, h2, h3, h4')).reverse();
+  headings.forEach(heading => {
+    const next = heading.nextElementSibling;
+    if (!isGroupableTarget(next)) return;
+
+    if (next.classList && next.classList.contains('keep-with-next')) {
+      next.insertBefore(heading, next.firstChild);
+    } else {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'keep-with-next';
+      heading.parentNode.insertBefore(wrapper, heading);
+      wrapper.appendChild(heading);
+      wrapper.appendChild(next);
+    }
+  });
+}
+
+/**
+ * プレビュー内の画像要素を走査し、
+ * 2枚目以降の画像（またはその親 .keep-with-next グループ / 直前見出し）に
+ * 自動改ページクラス（auto-page-break）を付与する
  */
 function enforceOneImagePerPage() {
   // すべての要素から一旦改ページクラスを除去
@@ -354,11 +402,13 @@ function enforceOneImagePerPage() {
   });
 
   const figures = previewContent.querySelectorAll('figure.content-figure, img:not(figure img)');
-  if (figures.length === 0) return;
+  if (figures.length <= 1) return;
 
-  // 画像の直前にある見出し（H1〜H4）を探索するヘルパー
-  function getPrecedingHeading(elem) {
-    let prev = elem.previousElementSibling;
+  // グループ外の見出し（HR を挟む場合など）も探索するヘルパー
+  function getOuterBreakTarget(fig) {
+    const keepGroup = fig.closest('.keep-with-next');
+    const base = keepGroup || fig;
+    let prev = base.previousElementSibling;
     while (prev) {
       if (['H1', 'H2', 'H3', 'H4'].includes(prev.tagName)) {
         return prev;
@@ -369,46 +419,14 @@ function enforceOneImagePerPage() {
       }
       break;
     }
-    return null;
+    return base;
   }
 
-  // 1. 「1ページ1画像」ルール：2枚目以降の画像（またはその直前見出し）に改ページを付与
+  // 「1ページ1画像」ルール：2枚目以降の画像（または .keep-with-next グループ）に改ページを付与
   figures.forEach((fig, index) => {
     if (index > 0) {
-      const heading = getPrecedingHeading(fig);
-      const target = heading || fig;
+      const target = getOuterBreakTarget(fig);
       target.classList.add('auto-page-break');
-    }
-  });
-
-  // 2. 1ページ目を含む全画像について、高さとページ境界を判定
-  // A4 用紙の本文領域高さ（257mm ≒ 971px）
-  const pageHeightPx = 257 * 3.78;
-  const pageRect = previewPage.getBoundingClientRect();
-
-  figures.forEach((fig) => {
-    const heading = getPrecedingHeading(fig);
-    if (!heading) return;
-
-    // すでに改ページクラスが付与されている場合はスキップ
-    if (heading.classList.contains('auto-page-break') || fig.classList.contains('auto-page-break')) {
-      return;
-    }
-
-    const headingRect = heading.getBoundingClientRect();
-    const figRect = fig.getBoundingClientRect();
-
-    const headingTop = headingRect.top - pageRect.top;
-    const figBottom = figRect.bottom - pageRect.top;
-
-    // 現在のページ内での位置と、見出し＋画像ブロック全体の高さ
-    const posInPage = headingTop % pageHeightPx;
-    const blockHeight = figBottom - headingTop;
-
-    // ページの残余高さを超えて画像が次ページに送られると予想される場合、
-    // 見出しだけが前ページに取り残されないよう「見出しの直前」から改ページ
-    if (posInPage + blockHeight > pageHeightPx && posInPage > 200) {
-      heading.classList.add('auto-page-break');
     }
   });
 }
