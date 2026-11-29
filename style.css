@@ -154,6 +154,33 @@ html.route-app #app-view {
   color: #0f172a;
 }
 
+/* LP ヘッダーの控えめで上品な GitHub リンク */
+.lp-gh-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  text-decoration: none;
+  padding: 5px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  background-color: #f8fafc;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.lp-gh-nav-link:hover {
+  color: #0f172a;
+  border-color: #cbd5e1;
+  background-color: #f1f5f9;
+}
+
+.lp-gh-icon {
+  flex-shrink: 0;
+}
+
 /* CTA ボタン */
 .lp-cta-btn {
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
@@ -310,6 +337,16 @@ html.route-app #app-view {
 .lp-mini-editor code {
   font-family: Consolas, monospace;
   color: #cbd5e1;
+}
+
+.lp-mini-editor code strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.lp-mini-tr strong {
+  color: #1d4ed8;
+  font-weight: 800;
 }
 
 .lp-mini-editor code.lp-code-highlight {
@@ -537,6 +574,54 @@ html.route-app #app-view {
   border: 1px solid #fecaca;
   padding: 6px 12px;
   border-radius: 9999px;
+}
+
+/* セキュリティカード内のオープンソース透明性・検証ボックス */
+.lp-oss-verify-box {
+  margin-top: 22px;
+  padding: 16px 20px;
+  background-color: #ffffff;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lp-oss-copy {
+  flex: 1;
+  min-width: 240px;
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.65;
+}
+
+.lp-oss-title {
+  font-weight: 800;
+  color: #065f46;
+}
+
+.lp-github-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: #0f172a;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.lp-github-btn:hover {
+  background-color: #1e293b;
+  transform: translateY(-1px);
 }
 
 /* 4つの強みグリッド */
@@ -828,6 +913,32 @@ html.route-app #app-view {
 
 .lp-footer strong {
   color: #ffffff;
+}
+
+.lp-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lp-footer-sep {
+  color: #475569;
+}
+
+.lp-gh-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.lp-gh-footer-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 /* LP スマホ・タブレット対応レスポンシブ */
