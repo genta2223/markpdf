@@ -459,9 +459,9 @@
   <!-- トースト通知（iOS での PDF 作成完了フィードバック等・印刷時は非表示） -->
   <div id="app-toast" class="app-toast no-print" role="status" aria-live="polite" hidden></div>
 
-  <!-- CDN スクリプト（marked.js + DOMPurify + html2pdf.js / すべて完全ブラウザ内処理） -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <!-- CDN スクリプト（marked.js + DOMPurify + html2pdf.js / バージョン固定 & SHA-384 SRI検証済み・完全ブラウザ内処理） -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" integrity="sha384-aBc0BOllaGWrQx51DYt978St/L7B+21jzNGc4N/jnGD0NxGwj8S/ftRgW0AkXIak" crossorigin="anonymous"></script>
   <script src="app.js"></script>
 </body>
