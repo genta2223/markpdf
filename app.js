@@ -748,14 +748,15 @@ let isResizing = false;
 const A4_BASE_WIDTH_PX = 210 * (96 / 25.4); // 210mm ≒ 793.7px
 
 /**
- * 右ペインの横幅が A4 用紙幅（210mm + 余白）より狭い場合、
+ * 右ペイン（スマホ時は画面全幅）の横幅が A4 用紙幅（210mm + 余白）より狭い場合、
  * 用紙が見切れないよう CSS 変数 --preview-zoom で自動的に縮小フィットさせる
  * （@media print 時は CSS 側で zoom: 1 !important により必ず等倍 100% 出力）
  */
 function updatePreviewScale() {
   if (!previewScrollWrapper || !previewPage) return;
   if (previewScrollWrapper.clientWidth === 0) return; // LP表示中（非表示状態）はスキップ
-  const horizontalPadding = 32; // 左右16pxずつの余白
+  const isMobile = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  const horizontalPadding = isMobile ? 20 : 32; // スマホ時は左右10px余白で画面全幅基準に大きく表示
   const availableWidth = Math.max(160, previewScrollWrapper.clientWidth - horizontalPadding);
   const scale = availableWidth < A4_BASE_WIDTH_PX ? (availableWidth / A4_BASE_WIDTH_PX) : 1;
 
@@ -765,6 +766,28 @@ function updatePreviewScale() {
       ? `🔍 表示 ${Math.round(scale * 100)}% (自動フィット)`
       : '🔍 表示 100%';
   }
+}
+
+// スマホ専用クイック移動ボタン（✏️ 入力欄へ / 📄 プレビューを見る）
+const btnJumpEditor = document.getElementById('btn-jump-editor');
+const btnJumpPreview = document.getElementById('btn-jump-preview');
+const editorSection = document.getElementById('editor-section');
+const previewSection = document.getElementById('preview-section');
+
+if (btnJumpEditor && editorSection) {
+  btnJumpEditor.addEventListener('click', () => {
+    btnJumpEditor.classList.add('active');
+    if (btnJumpPreview) btnJumpPreview.classList.remove('active');
+    editorSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+if (btnJumpPreview && previewSection) {
+  btnJumpPreview.addEventListener('click', () => {
+    btnJumpPreview.classList.add('active');
+    if (btnJumpEditor) btnJumpEditor.classList.remove('active');
+    previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 if (window.ResizeObserver && previewScrollWrapper) {

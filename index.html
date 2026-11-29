@@ -364,10 +364,20 @@
       </div>
     </header>
 
-    <!-- メイン作業領域（左右2カラム） -->
+    <!-- スマホ専用クイック移動バー（768px以下のみ表示・印刷時は非表示） -->
+    <nav class="mobile-jump-bar no-print" id="mobile-jump-bar" aria-label="スマホ表示切替ナビ">
+      <button type="button" id="btn-jump-editor" class="mobile-jump-btn active">
+        ✏️ 入力欄へ
+      </button>
+      <button type="button" id="btn-jump-preview" class="mobile-jump-btn">
+        📄 プレビューを見る
+      </button>
+    </nav>
+
+    <!-- メイン作業領域（PCは左右2カラム / スマホは上下縦積み） -->
     <div class="app-body">
-      <!-- 左ペイン：Markdown エディタ（印刷時は非表示） -->
-      <section class="editor-pane no-print">
+      <!-- 左（スマホ時は上）ペイン：Markdown エディタ（印刷時は非表示） -->
+      <section class="editor-pane no-print" id="editor-section">
         <div class="editor-toolbar">
           <div class="tool-group">
             <button class="tool-btn" data-insert="# " title="見出し1">H1</button>
@@ -407,8 +417,8 @@
       <!-- スプリッター（区切り線、印刷時は非表示） -->
       <div class="resizer no-print" id="resizer"></div>
 
-      <!-- 右ペイン：A4プレビュー領域（印刷時はこの中身のみを用紙全体に展開） -->
-      <section class="preview-pane">
+      <!-- 右（スマホ時は下）ペイン：A4プレビュー領域（印刷時はこの中身のみを用紙全体に展開） -->
+      <section class="preview-pane" id="preview-section">
         <div class="preview-top-banner no-print">
           <span class="banner-badge">A4 印刷プレビュー</span>
           <span class="banner-text">💡 <strong>自動整形済み:</strong> デフォルト設定のままでURL・日時は消去され、下部中央にページ番号（1 / 2）のみ印字されます</span>

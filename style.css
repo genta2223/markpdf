@@ -1160,6 +1160,11 @@ button {
   }
 }
 
+/* スマホ用クイック移動バー（PCでは非表示） */
+.mobile-jump-bar {
+  display: none;
+}
+
 /* メインボディレイアウト */
 .app-body {
   flex: 1;
@@ -1495,6 +1500,164 @@ button {
   }
 }
 
+/* ========================================================
+   スマートフォン対応（画面幅 768px 以下：上下縦積み・全体スクロール）
+======================================================== */
+@media screen and (max-width: 768px) {
+  html.route-app body {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  html.route-app #app-view {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+  }
+
+  .app-header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .header-right {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .theme-selector-group {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  #theme-select {
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* スマホ専用クイック移動バー（スクロール追従） */
+  .mobile-jump-bar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+    background-color: #1e293b;
+    border-bottom: 1px solid #0f172a;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  }
+
+  .mobile-jump-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background-color: #334155;
+    color: #f8fafc;
+  }
+
+  .mobile-jump-btn.active,
+  .mobile-jump-btn:active {
+    background-color: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+
+  /* 左右2分割から上下縦積みへ変更 */
+  .app-body {
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* 横幅調整スプリッターはスマホ時は非表示 */
+  .resizer {
+    display: none !important;
+  }
+
+  .editor-pane {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-right: none;
+    border-bottom: 2px solid #cbd5e1;
+    scroll-margin-top: 46px;
+  }
+
+  .editor-wrapper {
+    min-height: 320px;
+  }
+
+  #editor {
+    min-height: 320px;
+    height: 46vh;
+    font-size: 15px;
+    padding: 14px 12px;
+  }
+
+  .tray-header {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .tray-help {
+    white-space: normal;
+  }
+
+  .preview-pane {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    scroll-margin-top: 46px;
+  }
+
+  .preview-top-banner {
+    height: auto;
+    min-height: 28px;
+    padding: 6px 10px;
+  }
+
+  .banner-text {
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .preview-scroll-wrapper {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 14px 10px 28px 10px;
+  }
+
+  /* ステータスバーを横はみ出しなしで自然折り返し */
+  .app-statusbar {
+    height: auto !important;
+    min-height: 28px;
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow-x: hidden;
+    padding: 8px 10px;
+    gap: 6px 10px;
+  }
+
+  .statusbar-left,
+  .statusbar-right {
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 6px;
+    max-width: 100%;
+  }
+}
+
 /* 見出しと直後の図表・表を一体化するグループ（改ページ分断防止） */
 .keep-with-next {
   display: block;
@@ -1776,8 +1939,8 @@ pre code {
     print-color-adjust: exact !important;
   }
 
-  /* 画面用UI、LPビュー、エディタ、ヘッダー、プレビュー上部バー、下部ステータスバーをすべて非表示 */
-  .no-print, #lp-view, .lp-view, .app-header, .editor-pane, .resizer, .preview-top-banner, .app-statusbar {
+  /* 画面用UI、LPビュー、エディタ、ヘッダー、スマホ切替バー、プレビュー上部バー、下部ステータスバーをすべて非表示 */
+  .no-print, #lp-view, .lp-view, .app-header, .mobile-jump-bar, .editor-pane, .resizer, .preview-top-banner, .app-statusbar {
     display: none !important;
   }
 
