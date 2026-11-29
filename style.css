@@ -283,7 +283,7 @@ html.route-app #app-view {
 .lp-hero {
   padding: 64px 0 56px;
   background: radial-gradient(circle at 85% 20%, #dbeafe 0%, rgba(219, 234, 254, 0) 48%),
-              linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -376,10 +376,23 @@ html.route-app #app-view {
   height: 9px;
   border-radius: 50%;
 }
-.lp-mini-bar .dot.red { background-color: #f87171; }
-.lp-mini-bar .dot.yellow { background-color: #fbbf24; }
-.lp-mini-bar .dot.green { background-color: #34d399; }
-.lp-mini-bar-title { margin-left: 6px; font-weight: 600; }
+
+.lp-mini-bar .dot.red {
+  background-color: #f87171;
+}
+
+.lp-mini-bar .dot.yellow {
+  background-color: #fbbf24;
+}
+
+.lp-mini-bar .dot.green {
+  background-color: #34d399;
+}
+
+.lp-mini-bar-title {
+  margin-left: 6px;
+  font-weight: 600;
+}
 
 .lp-mini-split {
   display: grid;
@@ -496,10 +509,24 @@ html.route-app #app-view {
   border-radius: 3px 3px 0 0;
   background: linear-gradient(180deg, #3b82f6, #1d4ed8);
 }
-.lp-mini-chart .b1 { height: 42px; }
-.lp-mini-chart .b2 { height: 32px; }
-.lp-mini-chart .b3 { height: 22px; background: linear-gradient(180deg, #10b981, #047857); }
-.lp-mini-chart .b4 { height: 40px; background: linear-gradient(180deg, #10b981, #047857); }
+
+.lp-mini-chart .b1 {
+  height: 42px;
+}
+
+.lp-mini-chart .b2 {
+  height: 32px;
+}
+
+.lp-mini-chart .b3 {
+  height: 22px;
+  background: linear-gradient(180deg, #10b981, #047857);
+}
+
+.lp-mini-chart .b4 {
+  height: 40px;
+  background: linear-gradient(180deg, #10b981, #047857);
+}
 
 .lp-mini-footer {
   text-align: center;
@@ -919,7 +946,10 @@ html.route-app #app-view {
   border-radius: 4px;
   margin-bottom: 6px;
 }
-.lp-mock-paper-line.short { width: 68%; }
+
+.lp-mock-paper-line.short {
+  width: 68%;
+}
 
 .lp-mock-paper-chartbox {
   margin-top: 8px;
@@ -1498,7 +1528,8 @@ button {
   flex-shrink: 0;
 }
 
-.resizer:hover, .resizer.dragging {
+.resizer:hover,
+.resizer.dragging {
   background-color: #3b82f6;
 }
 
@@ -1748,6 +1779,20 @@ button {
   word-wrap: break-word;
 }
 
+/* ハイパーリンク下線（html2canvas で文字中央に取り消し線状に被る不具合を回避するため border-bottom で描画） */
+.a4-page a,
+.pdf-clean-sandbox a,
+.html2pdf__container a {
+  color: #1d4ed8;
+  text-decoration: none !important;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* コードブロックのインデントと等幅フォント保持 */
 .markdown-body pre,
 .markdown-body pre code,
@@ -1979,12 +2024,41 @@ pre code {
   color: #000;
 }
 
-.theme-simple h1 { font-size: 18px; border-bottom: 1px dashed #999; margin-bottom: 12px; }
-.theme-simple h2 { font-size: 15px; margin-top: 18px; margin-bottom: 8px; }
-.theme-simple table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-.theme-simple table th, .theme-simple table td { border: 1px solid #999; padding: 6px 8px; }
-.theme-simple blockquote { border-left: 3px solid #999; padding-left: 10px; color: #444; }
-.theme-simple pre { background-color: #f4f4f4; border: 1px solid #ccc; padding: 10px; }
+.theme-simple h1 {
+  font-size: 18px;
+  border-bottom: 1px dashed #999;
+  margin-bottom: 12px;
+}
+
+.theme-simple h2 {
+  font-size: 15px;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+.theme-simple table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+.theme-simple table th,
+.theme-simple table td {
+  border: 1px solid #999;
+  padding: 6px 8px;
+}
+
+.theme-simple blockquote {
+  border-left: 3px solid #999;
+  padding-left: 10px;
+  color: #444;
+}
+
+.theme-simple pre {
+  background-color: #f4f4f4;
+  border: 1px solid #ccc;
+  padding: 10px;
+}
 
 /* ========================================================
    スマホ直接PDF生成用：画面外クリーン・クローン（親要素干渉・見切れ完全防止）
@@ -2066,20 +2140,37 @@ pre code {
   @page {
     size: A4 portrait;
     margin: 18mm 20mm 20mm 20mm;
-    @top-left { content: ""; }
-    @top-center { content: ""; }
-    @top-right { content: ""; }
-    @bottom-left { content: ""; }
+
+    @top-left {
+      content: "";
+    }
+
+    @top-center {
+      content: "";
+    }
+
+    @top-right {
+      content: "";
+    }
+
+    @bottom-left {
+      content: "";
+    }
+
     @bottom-center {
       content: counter(page) " / " counter(pages);
       font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
       font-size: 9pt;
       color: #64748b;
     }
-    @bottom-right { content: ""; }
+
+    @bottom-right {
+      content: "";
+    }
   }
 
-  html, body {
+  html,
+  body {
     background-color: #ffffff !important;
     color: #000000 !important;
     height: auto !important;
@@ -2091,12 +2182,26 @@ pre code {
   }
 
   /* 画面用UI、LPビュー、アプリ内ブラウザバナー、トースト、エディタ等をすべて非表示 */
-  .no-print, #lp-view, .lp-view, .inapp-browser-banner, .app-toast, .app-header, .mobile-jump-bar, .editor-pane, .resizer, .preview-top-banner, .app-statusbar {
+  .no-print,
+  #lp-view,
+  .lp-view,
+  .inapp-browser-banner,
+  .app-toast,
+  .app-header,
+  .mobile-jump-bar,
+  .editor-pane,
+  .resizer,
+  .preview-top-banner,
+  .app-statusbar {
     display: none !important;
   }
 
   /* プレビュー領域を用紙全体に展開 */
-  #app-view, .app-view, .app-body, .preview-pane, .preview-scroll-wrapper {
+  #app-view,
+  .app-view,
+  .app-body,
+  .preview-pane,
+  .preview-scroll-wrapper {
     display: block !important;
     width: 100% !important;
     height: auto !important;
@@ -2131,10 +2236,10 @@ pre code {
     margin-top: 0 !important;
   }
 
-  .auto-page-break > h1:first-child,
-  .auto-page-break > h2:first-child,
-  .auto-page-break > h3:first-child,
-  .auto-page-break > h4:first-child {
+  .auto-page-break>h1:first-child,
+  .auto-page-break>h2:first-child,
+  .auto-page-break>h3:first-child,
+  .auto-page-break>h4:first-child {
     margin-top: 0 !important;
   }
 
@@ -2146,13 +2251,17 @@ pre code {
   }
 
   /* 見出しの直後での改ページを厳格に抑止 */
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     page-break-after: avoid !important;
     break-after: avoid !important;
   }
 
   /* コードブロックのインデントを印刷時も完全保持 */
-  pre, pre code {
+  pre,
+  pre code {
     white-space: pre-wrap !important;
     tab-size: 4 !important;
     -moz-tab-size: 4 !important;
@@ -2161,13 +2270,28 @@ pre code {
     break-inside: avoid !important;
   }
 
+  /* 印刷時もハイパーリンクの青色と border-bottom 下線を維持 */
+  .a4-page a {
+    color: #1d4ed8 !important;
+    text-decoration: none !important;
+    border-bottom: 1px solid currentColor !important;
+    padding-bottom: 1px !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-all !important;
+  }
+
   /* 画像最大高さ 120mm 制限 */
   .markdown-body img {
     max-height: 120mm !important;
     object-fit: contain !important;
   }
 
-  pre, table, tr, blockquote, figure, img {
+  pre,
+  table,
+  tr,
+  blockquote,
+  figure,
+  img {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
