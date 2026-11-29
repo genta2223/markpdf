@@ -251,9 +251,11 @@ function setupMarked() {
 
 // --- 5. DOM 要素の参照 ---
 const editor = document.getElementById('editor');
+const previewScrollWrapper = document.getElementById('preview-scroll-wrapper') || document.querySelector('.preview-scroll-wrapper');
 const previewPage = document.getElementById('preview-page');
 const previewContent = document.getElementById('preview-content');
 const themeSelect = document.getElementById('theme-select');
+const zoomStatus = document.getElementById('zoom-status');
 const charCount = document.getElementById('char-count');
 const saveStatus = document.getElementById('save-status');
 const imageTray = document.getElementById('image-tray');
@@ -689,8 +691,37 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// --- 12. 左右ペインのスプリッター（幅リサイズ） ---
+// --- 12. 左右ペインのスプリッター（幅リサイズ）＆ プレビュー自動フィット縮小 ---
 let isResizing = false;
+const A4_BASE_WIDTH_PX = 210 * (96 / 25.4); // 210mm ≒ 793.7px
+
+/**
+ * 右ペインの横幅が A4 用紙幅（210mm + 余白）より狭い場合、
+ * 用紙が見切れないよう CSS 変数 --preview-zoom で自動的に縮小フィットさせる
+ * （@media print 時は CSS 側で zoom: 1 !important により必ず等倍 100% 出力）
+ */
+function updatePreviewScale() {
+  if (!previewScrollWrapper || !previewPage) return;
+  const horizontalPadding = 32; // 左右16pxずつの余白
+  const availableWidth = Math.max(160, previewScrollWrapper.clientWidth - horizontalPadding);
+  const scale = availableWidth < A4_BASE_WIDTH_PX ? (availableWidth / A4_BASE_WIDTH_PX) : 1;
+
+  previewPage.style.setProperty('--preview-zoom', scale.toFixed(4));
+  if (zoomStatus) {
+    zoomStatus.textContent = scale < 0.995
+      ? `🔍 表示 ${Math.round(scale * 100)}% (自動フィット)`
+      : '🔍 表示 100%';
+  }
+}
+
+if (window.ResizeObserver && previewScrollWrapper) {
+  const ro = new ResizeObserver(() => {
+    updatePreviewScale();
+  });
+  ro.observe(previewScrollWrapper);
+} else {
+  window.addEventListener('resize', updatePreviewScale);
+}
 
 resizer.addEventListener('mousedown', () => {
   isResizing = true;
@@ -702,8 +733,10 @@ document.addEventListener('mousemove', (e) => {
   if (!isResizing) return;
   const containerWidth = document.querySelector('.app-body').offsetWidth;
   const newLeftWidth = e.clientX;
-  if (newLeftWidth > 280 && containerWidth - newLeftWidth > 320) {
-    editorPane.style.width = `${newLeftWidth}px`;
+  if (newLeftWidth >= 240 && containerWidth - newLeftWidth >= 240) {
+    const pct = ((newLeftWidth / containerWidth) * 100).toFixed(2);
+    editorPane.style.width = `${pct}%`;
+    updatePreviewScale();
   }
 });
 
@@ -718,6 +751,7 @@ document.addEventListener('mouseup', () => {
 // --- 13. アプリ初期化 ---
 async function initApp() {
   setupMarked();
+  updatePreviewScale();
 
   // テーマの復元
   const savedTheme = localStorage.getItem('markpdf_theme') || 'business';

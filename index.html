@@ -35,12 +35,6 @@
         <span class="logo-icon">📑</span>
         <span class="logo-title">MarkPDF</span>
       </div>
-      <div class="privacy-badge" title="すべての処理・画像・テキストはお使いのPC（ブラウザ内）でのみ保存・処理され、外部サーバーには一切送信されません。">
-        <span class="badge-icon">🔒</span> 完全ブラウザ内処理（データ外部送信ゼロ）
-      </div>
-      <div class="layout-rule-badge" title="印刷時のレイアウト突き抜けを防ぐため、1ページに画像が1枚だけ収まるよう自動改ページされます。">
-        <span class="rule-icon">📐</span> 1ページ1画像・自動改ページ適用中
-      </div>
     </div>
 
     <div class="header-right">
@@ -53,16 +47,16 @@
         </select>
       </div>
 
-      <!-- 入出力アクション -->
+      <!-- 入出力アクション（スリム表記） -->
       <button id="btn-open-md" class="secondary-btn" title="ローカルの .md / .txt ファイルを開く">
-        📂 .md 読込
+        📂 読込
         <input type="file" id="md-file-input" accept=".md,.txt" style="display: none;">
       </button>
-      <button id="btn-save-md" class="secondary-btn" title="現在の内容を .md ファイルとしてダウンロード">💾 .md 保存</button>
-      <button id="btn-load-sample" class="secondary-btn" title="サンプルレポートを復元">サンプル復元</button>
-      <button id="btn-clear" class="secondary-btn" title="内容をすべてクリア">新規クリア</button>
+      <button id="btn-save-md" class="secondary-btn" title="現在の内容を .md ファイルとしてダウンロード">💾 保存</button>
+      <button id="btn-load-sample" class="secondary-btn" title="サンプルレポートを復元">📄 サンプル</button>
+      <button id="btn-clear" class="secondary-btn" title="内容をすべてクリア">🗑️ クリア</button>
       <button id="btn-print" class="primary-btn" title="A4サイズでPDF保存（URLや日時は自動消去され、下部中央にページ番号のみ印字されます）">
-        <span class="btn-icon">🖨️</span> PDFとして保存
+        <span class="btn-icon">🖨️</span> PDF保存
       </button>
     </div>
   </header>
@@ -101,16 +95,9 @@
       <div class="image-tray" id="image-tray">
         <div class="tray-header">
           <span class="tray-title">挿入画像 (<span id="image-count">0</span>枚)</span>
-          <span class="tray-help">※エディタ上は <code>![画像名](image:id)</code> という短い参照IDで管理され、本文が長文Base64で埋まりません</span>
+          <span class="tray-help">※エディタ上は <code>![画像名](image:id)</code> の短縮IDで管理</span>
         </div>
         <div class="tray-items" id="tray-items"></div>
-      </div>
-
-      <!-- エディタステータスバー -->
-      <div class="editor-status">
-        <span id="char-count">0 文字</span>
-        <span class="auto-compress-hint">🛡️ XSS防止サニタイズ適用済み ＆ ⚡ 画像自動最適化</span>
-        <span id="save-status">💾 自動保存済み</span>
       </div>
     </section>
 
@@ -123,7 +110,7 @@
         <span class="banner-badge">A4 印刷プレビュー</span>
         <span class="banner-text">💡 <strong>自動整形済み:</strong> デフォルト設定のままでURL・日時は消去され、下部中央にページ番号（1 / 2）のみ印字されます</span>
       </div>
-      <div class="preview-scroll-wrapper">
+      <div class="preview-scroll-wrapper" id="preview-scroll-wrapper">
         <article class="a4-page theme-business" id="preview-page">
           <!-- marked.js と DOMPurify により安全に生成される HTML -->
           <div id="preview-content" class="markdown-body"></div>
@@ -131,6 +118,24 @@
       </div>
     </section>
   </div>
+
+  <!-- 画面最下部の固定ステータスバー（印刷時は非表示） -->
+  <footer class="app-statusbar no-print">
+    <div class="statusbar-left">
+      <span class="privacy-badge" title="すべての処理・画像・テキストはお使いのPC（ブラウザ内）でのみ保存・処理され、外部サーバーには一切送信されません。">
+        <span class="badge-icon">🔒</span> 完全ブラウザ内処理（データ外部送信ゼロ）
+      </span>
+      <span class="layout-rule-badge" title="印刷時のレイアウト突き抜けを防ぐため、1ページに画像が1枚だけ収まるよう自動改ページされます。">
+        <span class="rule-icon">📐</span> 1ページ1画像・自動改ページ適用中
+      </span>
+      <span class="auto-compress-hint">🛡️ XSSサニタイズ＆画像自動圧縮</span>
+    </div>
+    <div class="statusbar-right">
+      <span id="zoom-status" class="status-item" title="画面幅に応じたプレビュー縮小率（印刷時は自動的に等倍100%で出力されます）">🔍 表示 100%</span>
+      <span id="char-count" class="status-item">0 文字</span>
+      <span id="save-status" class="status-item">💾 自動保存済み</span>
+    </div>
+  </footer>
 
   <!-- CDN スクリプト（marked.js + DOMPurify） -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
