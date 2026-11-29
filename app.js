@@ -680,7 +680,63 @@ themeSelect.addEventListener('change', () => {
 
 // --- PDF ハイブリッド出力（PCはベクター印刷 / スマホ・アプリ内ブラウザは直接PDFダウンロード） ---
 const btnPrint = document.getElementById('btn-print');
+const inAppBanner = document.getElementById('inapp-browser-banner');
+const btnCloseInAppBanner = document.getElementById('btn-close-inapp-banner');
+const appToast = document.getElementById('app-toast');
 let isGeneratingPdf = false;
+let toastTimer = null;
+
+/**
+ * X / LINE / Instagram / Facebook 等の SNS・アプリ内ブラウザ（WebView）判定
+ */
+function isInAppBrowser() {
+  const ua = navigator.userAgent || '';
+  return /(Line\/|Instagram|FBAN|FBAV|FB_IAB|Twitter|X-Client|MicroMessenger|BytedanceWebview|TikTok|Slack|Discord|;\s*wv\))/i.test(ua);
+}
+
+/**
+ * iOS（iPhone / iPad / iPod、iPadOS デスクトップモード含む）判定
+ */
+function isIOSDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * 画面下部にトースト通知を数秒間表示する
+ */
+function showToast(message, durationMs = 5500) {
+  if (!appToast) return;
+  clearTimeout(toastTimer);
+  appToast.textContent = message;
+  appToast.hidden = false;
+  requestAnimationFrame(() => {
+    appToast.classList.add('visible');
+  });
+  toastTimer = setTimeout(() => {
+    appToast.classList.remove('visible');
+    setTimeout(() => {
+      if (!appToast.classList.contains('visible')) {
+        appToast.hidden = true;
+      }
+    }, 250);
+  }, durationMs);
+}
+
+/**
+ * SNS アプリ内ブラウザ検知時に画面上部の控えめな案内バナーを表示する
+ */
+function initInAppBrowserNotice() {
+  if (!inAppBanner) return;
+  if (isInAppBrowser()) {
+    inAppBanner.hidden = false;
+  }
+  if (btnCloseInAppBanner) {
+    btnCloseInAppBanner.addEventListener('click', () => {
+      inAppBanner.hidden = true;
+    });
+  }
+}
 
 /**
  * スマホ・タブレット（768px以下 / Android / iOS / iPadOS）、SNSアプリ内ブラウザ（WebView）、
@@ -697,10 +753,8 @@ function shouldUseDirectPdfDownload() {
     return true;
   }
   const ua = navigator.userAgent || '';
-  const isMobileOrTabletUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
-    (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  const isInAppWebView = /(Line\/|Instagram|FBAN|FBAV|FB_IAB|Twitter|MicroMessenger|BytedanceWebview|TikTok|Slack|Discord|;\s*wv\))/i.test(ua);
-  return isMobileOrTabletUA || isInAppWebView;
+  const isMobileOrTabletUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || isIOSDevice();
+  return isMobileOrTabletUA || isInAppBrowser();
 }
 
 /**
@@ -801,6 +855,9 @@ async function exportDirectPdf() {
     setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 
     if (saveStatus) saveStatus.textContent = '✅ PDFダウンロード完了';
+    if (isIOSDevice()) {
+      showToast('✅ PDFを作成しました（Safariで開いた場合は下の共有ボタンから『“ファイル”に保存』できます）', 5500);
+    }
   } catch (err) {
     console.error('Direct PDF generation error:', err);
     if (saveStatus) saveStatus.textContent = '⚠️ PDF生成エラー';
@@ -979,6 +1036,7 @@ document.addEventListener('mouseup', () => {
 
 // --- 13. アプリ初期化 ---
 async function initApp() {
+  initInAppBrowserNotice();
   setupMarked();
   updatePreviewScale();
 

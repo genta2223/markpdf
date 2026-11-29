@@ -41,6 +41,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- SNS アプリ内ブラウザ（X / LINE / Instagram 等）検知時の控えめな案内バナー（印刷時は非表示） -->
+  <div id="inapp-browser-banner" class="inapp-browser-banner no-print" role="status" hidden>
+    <span class="inapp-banner-text">💡 XやLINE内のブラウザではPDF保存が制限される場合があります。右上のメニューから「Safari / Chrome で開く」をおすすめします</span>
+    <button type="button" id="btn-close-inapp-banner" class="inapp-banner-close" aria-label="案内を閉じる">✕</button>
+  </div>
 
   <!-- =========================================================
        1. 紹介用ランディングページビュー（#lp-view / 印刷時は非表示）
@@ -450,6 +455,9 @@
       </div>
     </footer>
   </div>
+
+  <!-- トースト通知（iOS での PDF 作成完了フィードバック等・印刷時は非表示） -->
+  <div id="app-toast" class="app-toast no-print" role="status" aria-live="polite" hidden></div>
 
   <!-- CDN スクリプト（marked.js + DOMPurify + html2pdf.js / すべて完全ブラウザ内処理） -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
