@@ -6,136 +6,412 @@
   
   <!-- 基本メタデータ -->
   <title>MarkPDF - AI出力テキスト・画像即PDFエディタ | 完全ブラウザ完結</title>
-  <meta name="description" content="AIの出力テキストやスクリーンショット画像をコピペするだけで、商業品質のA4レポートやビジネス報告書PDFを即座に作成。外部通信一切なし・完全クライアント完結のセキュアなMarkdownエディタ。">
+  <meta name="description" content="AIの文章とスクショを貼るだけ。10秒で提出品質のA4 PDFに。VS Codeもデザインソフトも不要、外部通信一切なし・完全ブラウザ完結のMarkdown→PDF整形ツール。">
   <meta name="keywords" content="Markdown, PDF, AI, レポート作成, A4印刷, 無料ツール, セキュア, ノンプログラマー">
   <meta name="author" content="MarkPDF Team">
 
   <!-- OGP (Open Graph Protocol) 設定（SNS・note・Xシェア最適化） -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MarkPDF - AI出力テキスト・画像即PDFエディタ | 完全ブラウザ完結">
-  <meta property="og:description" content="AIの出力テキストやスクリーンショット画像をコピペするだけで、美しいA4レポートやビジネス文書PDFを即座に生成。完全ローカル処理で情報漏洩の心配なし。">
+  <meta property="og:title" content="MarkPDF - AIの文章とスクショを貼るだけ。10秒で提出品質のA4 PDFに。">
+  <meta property="og:description" content="VS Codeもデザインソフトも不要。入力した文章や画像はサーバーへ一切送信されず、ブラウザ内だけで美しいA4レポート・ビジネス文書PDFを即座に生成。">
   <meta property="og:site_name" content="MarkPDF">
   <meta property="og:locale" content="ja_JP">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MarkPDF - AI出力テキスト・画像即PDFエディタ">
-  <meta name="twitter:description" content="AI出力テキストやスクショ画像を貼るだけ。ワンクリックで商業品質のA4 PDFをブラウザ完結で出力。">
+  <meta name="twitter:description" content="AIの文章とスクショを貼るだけ。10秒で提出品質のA4 PDFに。完全ブラウザ内処理・無料・登録不要。">
 
   <!-- SVG ファビコン（埋め込みインラインSVG・外部リクエストなし） -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📑</text></svg>">
 
+  <!-- 初回描画時のちらつき（FOUC）を防ぐ即時ハッシュ判定 -->
+  <script>
+    (function() {
+      var h = window.location.hash;
+      document.documentElement.className = (h === '#app' || h.indexOf('#app') === 0) ? 'route-app' : 'route-lp';
+    })();
+  </script>
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- アプリヘッダー（印刷時は非表示） -->
-  <header class="app-header no-print">
-    <div class="header-left">
-      <div class="logo">
-        <span class="logo-icon">📑</span>
-        <span class="logo-title">MarkPDF</span>
-      </div>
-    </div>
 
-    <div class="header-right">
-      <div class="theme-selector-group">
-        <label for="theme-select">デザイン:</label>
-        <select id="theme-select">
-          <option value="business" selected>② ビジネス報告書風（ゴシック体）</option>
-          <option value="academic">① 論文・レポート風（明朝体）</option>
-          <option value="simple">③ シンプルメモ風（等幅）</option>
-        </select>
-      </div>
-
-      <!-- 入出力アクション（スリム表記） -->
-      <button id="btn-open-md" class="secondary-btn" title="ローカルの .md / .txt ファイルを開く">
-        📂 読込
-        <input type="file" id="md-file-input" accept=".md,.txt" style="display: none;">
-      </button>
-      <button id="btn-save-md" class="secondary-btn" title="現在の内容を .md ファイルとしてダウンロード">💾 保存</button>
-      <button id="btn-load-sample" class="secondary-btn" title="サンプルレポートを復元">📄 サンプル</button>
-      <button id="btn-clear" class="secondary-btn" title="内容をすべてクリア">🗑️ クリア</button>
-      <button id="btn-print" class="primary-btn" title="A4サイズでPDF保存（URLや日時は自動消去され、下部中央にページ番号のみ印字されます）">
-        <span class="btn-icon">🖨️</span> PDF保存
-      </button>
-    </div>
-  </header>
-
-  <!-- メイン作業領域（左右2カラム） -->
-  <div class="app-body">
-    <!-- 左ペイン：Markdown エディタ（印刷時は非表示） -->
-    <section class="editor-pane no-print">
-      <div class="editor-toolbar">
-        <div class="tool-group">
-          <button class="tool-btn" data-insert="# " title="見出し1">H1</button>
-          <button class="tool-btn" data-insert="## " title="見出し2">H2</button>
-          <button class="tool-btn" data-wrap="**" title="太字"><strong>B</strong></button>
-          <button class="tool-btn" data-wrap="*" title="斜体"><em>I</em></button>
-          <button class="tool-btn" data-insert="- " title="箇条書きリスト">• リスト</button>
-          <button class="tool-btn" data-insert="| 指標 | 従来実績 | 導入後効果 | 備考 |&#10;| :--- | :--- | :--- | :--- |&#10;| 作業時間 | 4.8 時間 | **0.4 時間** | 91.6% 削減 |&#10;| 属人化率 | 78 % | **12 %** | マニュアル化 |&#10;" title="表（テーブル）挿入">📊 表</button>
-          <button class="tool-btn" data-insert="```python&#10;# ここにコード&#10;```" title="コードブロック">&lt;/&gt;</button>
+  <!-- =========================================================
+       1. 紹介用ランディングページビュー（#lp-view / 印刷時は非表示）
+       ========================================================= -->
+  <div id="lp-view" class="lp-view no-print">
+    <!-- LP ナビゲーションヘッダー -->
+    <header class="lp-nav">
+      <div class="lp-container lp-nav-inner">
+        <div class="lp-brand">
+          <span class="lp-brand-icon">📑</span>
+          <span class="lp-brand-name">MarkPDF</span>
+          <span class="lp-brand-tag">完全ブラウザ完結</span>
         </div>
-        <div class="image-upload-helper">
-          <label for="file-input" class="upload-label" title="画像ファイルを選択して挿入（最大横幅1600pxに自動圧縮）">
-            📷 画像を選択
-            <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
-          </label>
-        </div>
+        <nav class="lp-nav-links">
+          <button type="button" class="lp-link-btn" data-scroll-target="lp-security">安全性</button>
+          <button type="button" class="lp-link-btn" data-scroll-target="lp-features">4つの強み</button>
+          <button type="button" class="lp-link-btn" data-scroll-target="lp-steps">使い方</button>
+          <button type="button" class="lp-cta-btn lp-cta-sm js-open-app">今すぐ使ってみる →</button>
+        </nav>
       </div>
+    </header>
 
-      <!-- エディタ本体 -->
-      <div class="editor-wrapper" id="editor-dropzone">
-        <textarea id="editor" spellcheck="false" placeholder="ここに AI の出力テキストや Markdown を貼り付けてください。&#10;&#10;💡 スクリーンショットの直接貼り付け（Ctrl + V）や、画像ファイルのドラッグ＆ドロップに対応しています。"></textarea>
-        <div class="drop-overlay" id="drop-overlay">
-          <div class="drop-message">ここに画像をドロップして挿入（自動リサイズ対応）</div>
-        </div>
-      </div>
+    <!-- ファーストビュー（ヒーロー） -->
+    <section class="lp-hero">
+      <div class="lp-container lp-hero-grid">
+        <div class="lp-hero-copy">
+          <div class="lp-eyebrow">✨ インストール不要・アカウント登録不要・完全無料</div>
+          <h1 class="lp-hero-title">
+            AIの文章とスクショを貼るだけ。<br>
+            <span class="lp-accent-text">10秒で提出品質のA4 PDFに。</span>
+          </h1>
+          <p class="lp-hero-sub">
+            VS Code もデザインソフトも不要。ブラウザを開くだけで使える、非エンジニアのための Markdown → PDF 整形ツール
+          </p>
 
-      <!-- 貼り付けた画像一覧の簡易管理トレイ -->
-      <div class="image-tray" id="image-tray">
-        <div class="tray-header">
-          <span class="tray-title">挿入画像 (<span id="image-count">0</span>枚)</span>
-          <span class="tray-help">※エディタ上は <code>![画像名](image:id)</code> の短縮IDで管理</span>
+          <div class="lp-hero-actions">
+            <button type="button" class="lp-cta-btn lp-cta-lg js-open-app">
+              🚀 今すぐ使ってみる（無料・登録不要）
+            </button>
+            <div class="lp-bookmark-note">
+              <span class="lp-bookmark-icon">🔖</span>
+              <span>リピーターの方は<strong>直接エディタを開く URL（<a href="#app" class="lp-hash-link">#app</a>）のブックマーク</strong>がおすすめです</span>
+            </div>
+          </div>
         </div>
-        <div class="tray-items" id="tray-items"></div>
+
+        <!-- ファーストビュー右：直感的な変換イメージ図解 -->
+        <div class="lp-hero-visual" aria-hidden="true">
+          <div class="lp-mini-window">
+            <div class="lp-mini-bar">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="lp-mini-bar-title">📑 MarkPDF — リアルタイム A4 変換</span>
+            </div>
+            <div class="lp-mini-split">
+              <div class="lp-mini-editor">
+                <div class="lp-mini-pane-label">Markdown ＋ スクショ貼付</div>
+                <code># 四半期業務改善レポート</code>
+                <code>## 1. 導入効果まとめ</code>
+                <code>| 指標 | 導入前 | 導入後 |</code>
+                <code>| 作成時間 | 4.8h | **0.4h** |</code>
+                <code class="lp-code-highlight">![推移グラフ](image:img_01)</code>
+                <div class="lp-paste-pill">⌨️ Ctrl + V で画像を短縮ID挿入</div>
+              </div>
+              <div class="lp-mini-sheet">
+                <div class="lp-mini-sheet-h1">四半期業務改善レポート</div>
+                <div class="lp-mini-sheet-h2">1. 導入効果まとめ</div>
+                <div class="lp-mini-table">
+                  <div class="lp-mini-tr head"><span>指標</span><span>導入前</span><span>導入後</span></div>
+                  <div class="lp-mini-tr"><span>作成時間</span><span>4.8h</span><strong>0.4h</strong></div>
+                </div>
+                <div class="lp-mini-chart">
+                  <div class="bar b1"></div>
+                  <div class="bar b2"></div>
+                  <div class="bar b3"></div>
+                  <div class="bar b4"></div>
+                </div>
+                <div class="lp-mini-footer">1 / 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- スプリッター（区切り線、印刷時は非表示） -->
-    <div class="resizer no-print" id="resizer"></div>
+    <!-- セキュリティ・プライバシー設計の訴求ブロック（図解風カード） -->
+    <section id="lp-security" class="lp-section lp-security-section">
+      <div class="lp-container">
+        <div class="lp-security-card">
+          <div class="lp-security-header">
+            <span class="lp-sec-badge">🔒 ZERO DATA TRANSMISSION</span>
+            <h2>機密データも安心の「データ外部送信ゼロ・通信ゼロ設計」</h2>
+            <p class="lp-security-lead">
+              Webサーバーは画面プログラムを配信するだけ。入力した文章や貼り付けた画像はサーバーへ一切送信・保存されず、すべてあなたのブラウザ内だけで変換処理が完結します（データ外部送信ゼロ・通信ゼロ設計）。
+            </p>
+          </div>
 
-    <!-- 右ペイン：A4プレビュー領域（印刷時はこの中身のみを用紙全体に展開） -->
-    <section class="preview-pane">
-      <div class="preview-top-banner no-print">
-        <span class="banner-badge">A4 印刷プレビュー</span>
-        <span class="banner-text">💡 <strong>自動整形済み:</strong> デフォルト設定のままでURL・日時は消去され、下部中央にページ番号（1 / 2）のみ印字されます</span>
-      </div>
-      <div class="preview-scroll-wrapper" id="preview-scroll-wrapper">
-        <article class="a4-page theme-business" id="preview-page">
-          <!-- marked.js と DOMPurify により安全に生成される HTML -->
-          <div id="preview-content" class="markdown-body"></div>
-        </article>
+          <!-- ゼロ送信アーキテクチャ図解 -->
+          <div class="lp-arch-diagram">
+            <div class="lp-arch-node server">
+              <div class="lp-arch-icon">🌐</div>
+              <div class="lp-arch-title">Webサーバー</div>
+              <div class="lp-arch-desc">初回アクセス時に画面プログラム（HTML / CSS / JS）を配信するだけ</div>
+            </div>
+
+            <div class="lp-arch-connector">
+              <div class="lp-conn-allow">画面プログラム配信のみ ──▶</div>
+              <div class="lp-conn-block">🚫 文章・画像の外部送信 0 件（API通信なし）</div>
+            </div>
+
+            <div class="lp-arch-node browser">
+              <div class="lp-arch-icon">💻</div>
+              <div class="lp-arch-title">あなたのPC・ブラウザ内（100% 完結）</div>
+              <div class="lp-arch-desc">Markdown整形・Canvas画像圧縮・IndexedDB一時保持・XSS無害化・A4 PDF出力までローカル完結</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
+
+    <!-- MarkPDF だけの 4 つの強み -->
+    <section id="lp-features" class="lp-section">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-section-kicker">WHY MARKPDF</span>
+          <h2>MarkPDF だけの 4 つの強み</h2>
+          <p>AIの出力をそのままビジネス・学術レベルの提出書類へ引き上げる専用設計</p>
+        </div>
+
+        <div class="lp-features-grid">
+          <article class="lp-feature-card">
+            <div class="lp-feature-num">01</div>
+            <div class="lp-feature-icon">🖼️</div>
+            <h3>Ctrl+V で画像を即貼り付け</h3>
+            <p>
+              スクリーンショットの直接貼り付け（<code>Ctrl + V</code>）やドラッグ＆ドロップに対応。独自の短縮ID管理（<code>image:img_...</code>）により、エディタが長文の Base64 文字列で埋め尽くされず快適に編集できます。
+            </p>
+          </article>
+
+          <article class="lp-feature-card">
+            <div class="lp-feature-num">02</div>
+            <div class="lp-feature-icon">📐</div>
+            <h3>レイアウトが絶対に崩れない自動改ページ</h3>
+            <p>
+              画像の突き抜けを防ぐ高さ制限に加え、「1ページ1画像」の自動改ページと「見出しと図表・表の分断防止」を自動制御。1ページ目末尾に見出しだけ取り残される失敗をゼロにします。
+            </p>
+          </article>
+
+          <article class="lp-feature-card">
+            <div class="lp-feature-num">03</div>
+            <div class="lp-feature-icon">🎨</div>
+            <h3>ワンクリックで商業・学術デザインに着せ替え</h3>
+            <p>
+              用途に合わせて「① 論文・レポート風（明朝体・三線表）」「② ビジネス報告書風（ゴシック体・青見出し）」「③ シンプルメモ風（等幅）」をプルダウンひとつで即座に切り替えられます。
+            </p>
+          </article>
+
+          <article class="lp-feature-card">
+            <div class="lp-feature-num">04</div>
+            <div class="lp-feature-icon">🖨️</div>
+            <h3>印刷時の余計な URL・日時を自動消去</h3>
+            <p>
+              ブラウザ印刷でありがちな端の URL や印刷日時・ページタイトルを CSS ページルールで自動消去。デフォルト設定のまま、下部中央にページ番号（<code>1 / 2</code>）だけを美しく印字します。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- かんたん 3 ステップの使い方 -->
+    <section id="lp-steps" class="lp-section lp-steps-section">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-section-kicker">HOW IT WORKS</span>
+          <h2>かんたん 3 ステップの使い方</h2>
+          <p>専門知識ゼロでも、開いた瞬間から迷わず使えます</p>
+        </div>
+
+        <div class="lp-steps-grid">
+          <div class="lp-step-card">
+            <div class="lp-step-badge">Step 1</div>
+            <h3>AIの出力テキストをコピペ</h3>
+            <p>ChatGPT や Gemini、Claude が出力した Markdown 文章や表を、そのまま左側のエディタに貼り付けます。</p>
+          </div>
+
+          <div class="lp-step-card">
+            <div class="lp-step-badge">Step 2</div>
+            <h3>スクショを Ctrl + V で貼り付け</h3>
+            <p>入れたいグラフや画面キャプチャをコピーして、エディタ上で <code>Ctrl + V</code>（または画像ドロップ）するだけ。</p>
+          </div>
+
+          <div class="lp-step-card">
+            <div class="lp-step-badge">Step 3</div>
+            <h3>「PDF保存」で A4 資料が完成</h3>
+            <p>右上の「🖨️ PDF保存」ボタンを押して保存するだけ。余白・改ページ・ページ番号が整った A4 資料が完成します。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 最下部：エディタ画面プレビューモック ＆ クロージング CTA -->
+    <section class="lp-section lp-bottom-cta-section">
+      <div class="lp-container">
+        <div class="lp-mock-showcase">
+          <div class="lp-mock-header">
+            <span class="lp-mock-title">📑 MarkPDF ワークスペースのイメージ（初期サンプル入りですぐ試せます）</span>
+            <span class="lp-mock-pills">
+              <span>② ビジネス報告書風</span>
+              <span>① 論文・三線表</span>
+              <span>③ シンプルメモ</span>
+            </span>
+          </div>
+          <div class="lp-mock-body">
+            <div class="lp-mock-left">
+              <div class="lp-mock-toolbar">
+                <span>H1</span><span>H2</span><span>B</span><span>• リスト</span><span>📊 表</span><span>📷 画像を選択</span>
+              </div>
+              <div class="lp-mock-code">
+                # AI導入成果報告書<br>
+                ## 2. 定量的導入効果（三線表）<br>
+                | 評価指標 | 導入前 | 導入後 |<br>
+                | 資料作成時間 | 4.8時間 | **0.4時間** |<br><br>
+                ## 3. 四半期別実績推移グラフ<br>
+                <span class="lp-mock-imgtag">![図 1.1：実績推移](image:sample_chart_1)</span>
+              </div>
+            </div>
+            <div class="lp-mock-right">
+              <div class="lp-mock-paper">
+                <div class="lp-mock-paper-title">AI導入成果報告書：業務効率化</div>
+                <div class="lp-mock-paper-sec">2. 定量的導入効果（三線表）</div>
+                <div class="lp-mock-paper-line"></div>
+                <div class="lp-mock-paper-line short"></div>
+                <div class="lp-mock-paper-sec">3. 四半期別実績推移グラフ（見出し＋図表セット配置）</div>
+                <div class="lp-mock-paper-chartbox">📊 高解像度グラフ ＆ 図表キャプション自動整形</div>
+                <div class="lp-mock-paper-num">1 / 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-closing-box">
+          <h2>さっそくサンプル入りのエディタで体験してみませんか？</h2>
+          <p>初回起動時は「見出し・三線表・サンプルグラフ付きレポート」が入った状態で開くため、1クリックで PDF 出力をお試しいただけます。</p>
+          <button type="button" class="lp-cta-btn lp-cta-lg js-open-app">
+            🚀 今すぐ使ってみる（無料・登録不要）
+          </button>
+          <p class="lp-closing-sub">
+            💡 次回からLPをスキップして直接開きたい場合は、切り替え後の <strong><code>#app</code> 付きURL</strong> をブックマークしてください。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <div class="lp-container lp-footer-inner">
+        <span>📑 <strong>MarkPDF</strong> — 100% Client-Side Markdown to A4 PDF Tool</span>
+        <span>外部通信ゼロ・DOMPurify XSS対策済</span>
+      </div>
+    </footer>
   </div>
 
-  <!-- 画面最下部の固定ステータスバー（印刷時は非表示） -->
-  <footer class="app-statusbar no-print">
-    <div class="statusbar-left">
-      <span class="privacy-badge" title="すべての処理・画像・テキストはお使いのPC（ブラウザ内）でのみ保存・処理され、外部サーバーには一切送信されません。">
-        <span class="badge-icon">🔒</span> 完全ブラウザ内処理（データ外部送信ゼロ）
-      </span>
-      <span class="layout-rule-badge" title="印刷時のレイアウト突き抜けを防ぐため、1ページに画像が1枚だけ収まるよう自動改ページされます。">
-        <span class="rule-icon">📐</span> 1ページ1画像・自動改ページ適用中
-      </span>
-      <span class="auto-compress-hint">🛡️ XSSサニタイズ＆画像自動圧縮</span>
+  <!-- =========================================================
+       2. エディタアプリケーションビュー（#app-view）
+       ========================================================= -->
+  <div id="app-view" class="app-view">
+    <!-- アプリヘッダー（印刷時は非表示） -->
+    <header class="app-header no-print">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">📑</span>
+          <span class="logo-title">MarkPDF</span>
+        </div>
+        <button type="button" id="btn-open-lp" class="secondary-btn guide-btn" title="紹介ページ・使い方ガイド（LP）を表示します">
+          ❓ 使い方
+        </button>
+      </div>
+
+      <div class="header-right">
+        <div class="theme-selector-group">
+          <label for="theme-select">デザイン:</label>
+          <select id="theme-select">
+            <option value="business" selected>② ビジネス報告書風（ゴシック体）</option>
+            <option value="academic">① 論文・レポート風（明朝体）</option>
+            <option value="simple">③ シンプルメモ風（等幅）</option>
+          </select>
+        </div>
+
+        <!-- 入出力アクション（スリム表記） -->
+        <button id="btn-open-md" class="secondary-btn" title="ローカルの .md / .txt ファイルを開く">
+          📂 読込
+          <input type="file" id="md-file-input" accept=".md,.txt" style="display: none;">
+        </button>
+        <button id="btn-save-md" class="secondary-btn" title="現在の内容を .md ファイルとしてダウンロード">💾 保存</button>
+        <button id="btn-load-sample" class="secondary-btn" title="サンプルレポートを復元">📄 サンプル</button>
+        <button id="btn-clear" class="secondary-btn" title="内容をすべてクリア">🗑️ クリア</button>
+        <button id="btn-print" class="primary-btn" title="A4サイズでPDF保存（URLや日時は自動消去され、下部中央にページ番号のみ印字されます）">
+          <span class="btn-icon">🖨️</span> PDF保存
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン作業領域（左右2カラム） -->
+    <div class="app-body">
+      <!-- 左ペイン：Markdown エディタ（印刷時は非表示） -->
+      <section class="editor-pane no-print">
+        <div class="editor-toolbar">
+          <div class="tool-group">
+            <button class="tool-btn" data-insert="# " title="見出し1">H1</button>
+            <button class="tool-btn" data-insert="## " title="見出し2">H2</button>
+            <button class="tool-btn" data-wrap="**" title="太字"><strong>B</strong></button>
+            <button class="tool-btn" data-wrap="*" title="斜体"><em>I</em></button>
+            <button class="tool-btn" data-insert="- " title="箇条書きリスト">• リスト</button>
+            <button class="tool-btn" data-insert="| 指標 | 従来実績 | 導入後効果 | 備考 |&#10;| :--- | :--- | :--- | :--- |&#10;| 作業時間 | 4.8 時間 | **0.4 時間** | 91.6% 削減 |&#10;| 属人化率 | 78 % | **12 %** | マニュアル化 |&#10;" title="表（テーブル）挿入">📊 表</button>
+            <button class="tool-btn" data-insert="```python&#10;# ここにコード&#10;```" title="コードブロック">&lt;/&gt;</button>
+          </div>
+          <div class="image-upload-helper">
+            <label for="file-input" class="upload-label" title="画像ファイルを選択して挿入（最大横幅1600pxに自動圧縮）">
+              📷 画像を選択
+              <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
+            </label>
+          </div>
+        </div>
+
+        <!-- エディタ本体 -->
+        <div class="editor-wrapper" id="editor-dropzone">
+          <textarea id="editor" spellcheck="false" placeholder="ここに AI の出力テキストや Markdown を貼り付けてください。&#10;&#10;💡 スクリーンショットの直接貼り付け（Ctrl + V）や、画像ファイルのドラッグ＆ドロップに対応しています。"></textarea>
+          <div class="drop-overlay" id="drop-overlay">
+            <div class="drop-message">ここに画像をドロップして挿入（自動リサイズ対応）</div>
+          </div>
+        </div>
+
+        <!-- 貼り付けた画像一覧の簡易管理トレイ -->
+        <div class="image-tray" id="image-tray">
+          <div class="tray-header">
+            <span class="tray-title">挿入画像 (<span id="image-count">0</span>枚)</span>
+            <span class="tray-help">※エディタ上は <code>![画像名](image:id)</code> の短縮IDで管理</span>
+          </div>
+          <div class="tray-items" id="tray-items"></div>
+        </div>
+      </section>
+
+      <!-- スプリッター（区切り線、印刷時は非表示） -->
+      <div class="resizer no-print" id="resizer"></div>
+
+      <!-- 右ペイン：A4プレビュー領域（印刷時はこの中身のみを用紙全体に展開） -->
+      <section class="preview-pane">
+        <div class="preview-top-banner no-print">
+          <span class="banner-badge">A4 印刷プレビュー</span>
+          <span class="banner-text">💡 <strong>自動整形済み:</strong> デフォルト設定のままでURL・日時は消去され、下部中央にページ番号（1 / 2）のみ印字されます</span>
+        </div>
+        <div class="preview-scroll-wrapper" id="preview-scroll-wrapper">
+          <article class="a4-page theme-business" id="preview-page">
+            <!-- marked.js と DOMPurify により安全に生成される HTML -->
+            <div id="preview-content" class="markdown-body"></div>
+          </article>
+        </div>
+      </section>
     </div>
-    <div class="statusbar-right">
-      <span id="zoom-status" class="status-item" title="画面幅に応じたプレビュー縮小率（印刷時は自動的に等倍100%で出力されます）">🔍 表示 100%</span>
-      <span id="char-count" class="status-item">0 文字</span>
-      <span id="save-status" class="status-item">💾 自動保存済み</span>
-    </div>
-  </footer>
+
+    <!-- 画面最下部の固定ステータスバー（印刷時は非表示） -->
+    <footer class="app-statusbar no-print">
+      <div class="statusbar-left">
+        <span class="privacy-badge" title="すべての処理・画像・テキストはお使いのPC（ブラウザ内）でのみ保存・処理され、外部サーバーには一切送信されません。">
+          <span class="badge-icon">🔒</span> 完全ブラウザ内処理（データ外部送信ゼロ）
+        </span>
+        <span class="layout-rule-badge" title="印刷時のレイアウト突き抜けを防ぐため、1ページに画像が1枚だけ収まるよう自動改ページされます。">
+          <span class="rule-icon">📐</span> 1ページ1画像・自動改ページ適用中
+        </span>
+        <span class="auto-compress-hint">🛡️ XSSサニタイズ＆画像自動圧縮</span>
+      </div>
+      <div class="statusbar-right">
+        <span id="zoom-status" class="status-item" title="画面幅に応じたプレビュー縮小率（印刷時は自動的に等倍100%で出力されます）">🔍 表示 100%</span>
+        <span id="char-count" class="status-item">0 文字</span>
+        <span id="save-status" class="status-item">💾 自動保存済み</span>
+      </div>
+    </footer>
+  </div>
 
   <!-- CDN スクリプト（marked.js + DOMPurify） -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>

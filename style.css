@@ -15,6 +15,860 @@ body {
   overflow: hidden;
 }
 
+/* ========================================================
+   URLハッシュ（#lp-view / #app）によるビュー切り替え制御
+======================================================== */
+html.route-lp body {
+  height: auto;
+  min-height: 100vh;
+  display: block;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #f8fafc;
+}
+
+html.route-lp #app-view {
+  display: none !important;
+}
+
+html.route-lp #lp-view {
+  display: block;
+}
+
+html.route-app body {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #eef1f5;
+}
+
+html.route-app #lp-view {
+  display: none !important;
+}
+
+html.route-app #app-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.guide-btn {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  font-size: 12px;
+  padding: 4px 9px;
+}
+
+.guide-btn:hover {
+  background-color: #dbeafe;
+  border-color: #93c5fd;
+}
+
+/* ========================================================
+   紹介用ランディングページ（#lp-view）スタイル
+======================================================== */
+.lp-view {
+  color: #0f172a;
+  line-height: 1.7;
+}
+
+.lp-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* LP ヘッダーナビ */
+.lp-nav {
+  position: sticky;
+  top: 0;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e2e8f0;
+  z-index: 50;
+}
+
+.lp-nav-inner {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.lp-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.lp-brand-icon {
+  font-size: 24px;
+}
+
+.lp-brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.lp-brand-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #047857;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.lp-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lp-link-btn {
+  background: transparent;
+  border: none;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.lp-link-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+/* CTA ボタン */
+.lp-cta-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-cta-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.36);
+}
+
+.lp-cta-sm {
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+.lp-cta-lg {
+  font-size: 16px;
+  padding: 15px 30px;
+}
+
+/* ヒーローセクション */
+.lp-hero {
+  padding: 64px 0 56px;
+  background: radial-gradient(circle at 85% 20%, #dbeafe 0%, rgba(219, 234, 254, 0) 48%),
+              linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.lp-hero-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.lp-eyebrow {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  margin-bottom: 18px;
+}
+
+.lp-hero-title {
+  font-size: 36px;
+  line-height: 1.32;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+.lp-accent-text {
+  color: #2563eb;
+}
+
+.lp-hero-sub {
+  font-size: 16.5px;
+  color: #475569;
+  margin-bottom: 28px;
+  max-width: 560px;
+}
+
+.lp-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.lp-bookmark-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.lp-hash-link {
+  color: #2563eb;
+  font-family: Consolas, monospace;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ヒーロー右側のミニウィンドウ図解 */
+.lp-mini-window {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.lp-mini-bar {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.lp-mini-bar .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.lp-mini-bar .dot.red { background-color: #f87171; }
+.lp-mini-bar .dot.yellow { background-color: #fbbf24; }
+.lp-mini-bar .dot.green { background-color: #34d399; }
+.lp-mini-bar-title { margin-left: 6px; font-weight: 600; }
+
+.lp-mini-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: #cbd5e1;
+  gap: 1px;
+}
+
+.lp-mini-editor {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.lp-mini-pane-label {
+  font-size: 10px;
+  color: #93c5fd;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.lp-mini-editor code {
+  font-family: Consolas, monospace;
+  color: #cbd5e1;
+}
+
+.lp-mini-editor code.lp-code-highlight {
+  color: #34d399;
+  background-color: rgba(16, 185, 129, 0.14);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.lp-paste-pill {
+  margin-top: 8px;
+  background-color: #1e3a8a;
+  color: #dbeafe;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.lp-mini-sheet {
+  background-color: #ffffff;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lp-mini-sheet-h1 {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e3a8a;
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 3px;
+}
+
+.lp-mini-sheet-h2 {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+  border-left: 3px solid #2563eb;
+  padding-left: 6px;
+  background-color: #eff6ff;
+}
+
+.lp-mini-table {
+  border: 1px solid #cbd5e1;
+  font-size: 9.5px;
+}
+
+.lp-mini-tr {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  padding: 3px 6px;
+}
+
+.lp-mini-tr.head {
+  background-color: #1e3a8a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lp-mini-chart {
+  height: 54px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 6px 12px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  background-color: #f8fafc;
+}
+
+.lp-mini-chart .bar {
+  width: 16px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+}
+.lp-mini-chart .b1 { height: 42px; }
+.lp-mini-chart .b2 { height: 32px; }
+.lp-mini-chart .b3 { height: 22px; background: linear-gradient(180deg, #10b981, #047857); }
+.lp-mini-chart .b4 { height: 40px; background: linear-gradient(180deg, #10b981, #047857); }
+
+.lp-mini-footer {
+  text-align: center;
+  font-size: 9px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* 共通セクション */
+.lp-section {
+  padding: 64px 0;
+}
+
+.lp-section-head {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.lp-section-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #2563eb;
+  margin-bottom: 8px;
+}
+
+.lp-section-head h2 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.lp-section-head p {
+  font-size: 15px;
+  color: #64748b;
+}
+
+/* セキュリティ・プライバシー訴求ブロック */
+.lp-security-section {
+  padding-top: 48px;
+  padding-bottom: 24px;
+}
+
+.lp-security-card {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  border: 2px solid #86efac;
+  border-radius: 18px;
+  padding: 36px 32px;
+  box-shadow: 0 10px 30px rgba(6, 95, 70, 0.06);
+}
+
+.lp-security-header {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 28px;
+}
+
+.lp-sec-badge {
+  display: inline-block;
+  background-color: #065f46;
+  color: #ecfdf5;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
+}
+
+.lp-security-header h2 {
+  font-size: 25px;
+  font-weight: 800;
+  color: #064e3b;
+  margin-bottom: 12px;
+}
+
+.lp-security-lead {
+  font-size: 15.5px;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.lp-arch-diagram {
+  display: grid;
+  grid-template-columns: 1fr auto 1.2fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.lp-arch-node {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.lp-arch-node.browser {
+  border: 2px solid #10b981;
+  background-color: #ecfdf5;
+}
+
+.lp-arch-icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.lp-arch-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.lp-arch-desc {
+  font-size: 13px;
+  color: #475569;
+}
+
+.lp-arch-connector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.lp-conn-allow {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  background-color: #f1f5f9;
+  padding: 5px 12px;
+  border-radius: 9999px;
+}
+
+.lp-conn-block {
+  font-size: 12px;
+  font-weight: 800;
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 6px 12px;
+  border-radius: 9999px;
+}
+
+/* 4つの強みグリッド */
+.lp-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.lp-feature-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 28px 26px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.lp-feature-num {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.lp-feature-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.lp-feature-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.lp-feature-card p {
+  font-size: 14px;
+  color: #475569;
+}
+
+.lp-feature-card code,
+.lp-step-card code,
+.lp-closing-sub code {
+  background-color: #f1f5f9;
+  color: #1e3a8a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+}
+
+/* かんたん3ステップ */
+.lp-steps-section {
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.lp-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.lp-step-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 26px 22px;
+}
+
+.lp-step-badge {
+  display: inline-block;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
+}
+
+.lp-step-card h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.lp-step-card p {
+  font-size: 14px;
+  color: #475569;
+}
+
+/* 最下部モック＆クロージング CTA */
+.lp-mock-showcase {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  margin-bottom: 40px;
+}
+
+.lp-mock-header {
+  background-color: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp-mock-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.lp-mock-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lp-mock-pills span {
+  font-size: 11px;
+  font-weight: 600;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.lp-mock-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.lp-mock-left {
+  padding: 20px;
+  border-right: 1px solid #e2e8f0;
+  background-color: #ffffff;
+}
+
+.lp-mock-toolbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.lp-mock-toolbar span {
+  font-size: 11px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #475569;
+}
+
+.lp-mock-code {
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.75;
+}
+
+.lp-mock-imgtag {
+  color: #047857;
+  background-color: #ecfdf5;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.lp-mock-right {
+  background-color: #cbd5e1;
+  padding: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.lp-mock-paper {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.lp-mock-paper-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e3a8a;
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 5px;
+  margin-bottom: 12px;
+}
+
+.lp-mock-paper-sec {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+  border-left: 3px solid #2563eb;
+  padding-left: 7px;
+  background-color: #eff6ff;
+  margin: 10px 0 6px;
+}
+
+.lp-mock-paper-line {
+  height: 7px;
+  background-color: #e2e8f0;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+.lp-mock-paper-line.short { width: 68%; }
+
+.lp-mock-paper-chartbox {
+  margin-top: 8px;
+  padding: 16px 10px;
+  background-color: #f8fafc;
+  border: 1px dashed #93c5fd;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.lp-mock-paper-num {
+  text-align: center;
+  font-size: 10px;
+  color: #64748b;
+  margin-top: 12px;
+}
+
+.lp-closing-box {
+  text-align: center;
+  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: 18px;
+  padding: 44px 24px;
+}
+
+.lp-closing-box h2 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.lp-closing-box p {
+  font-size: 15px;
+  color: #475569;
+  margin-bottom: 24px;
+}
+
+.lp-closing-sub {
+  margin-top: 16px;
+  margin-bottom: 0 !important;
+  font-size: 13px !important;
+}
+
+.lp-footer {
+  background-color: #0f172a;
+  color: #94a3b8;
+  padding: 24px 0;
+  font-size: 12.5px;
+}
+
+.lp-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lp-footer strong {
+  color: #ffffff;
+}
+
+/* LP スマホ・タブレット対応レスポンシブ */
+@media (max-width: 900px) {
+  .lp-hero {
+    padding: 40px 0;
+  }
+
+  .lp-hero-grid,
+  .lp-arch-diagram,
+  .lp-features-grid,
+  .lp-steps-grid,
+  .lp-mock-body {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-hero-title {
+    font-size: 27px;
+  }
+
+  .lp-mini-split {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-mock-left {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .lp-security-card {
+    padding: 24px 18px;
+  }
+
+  .lp-cta-lg {
+    width: 100%;
+    text-align: center;
+    padding: 14px 18px;
+    font-size: 15px;
+  }
+}
+
 /* アプリヘッダー（スリム・折り返し崩れ防止） */
 .app-header {
   background-color: #ffffff;
@@ -800,22 +1654,24 @@ pre code {
     @bottom-right { content: ""; }
   }
 
-  body {
+  html, body {
     background-color: #ffffff !important;
     color: #000000 !important;
     height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* 画面用UI、エディタ、ヘッダー、プレビュー上部バー、下部ステータスバーをすべて非表示 */
-  .no-print, .app-header, .editor-pane, .resizer, .preview-top-banner, .app-statusbar {
+  /* 画面用UI、LPビュー、エディタ、ヘッダー、プレビュー上部バー、下部ステータスバーをすべて非表示 */
+  .no-print, #lp-view, .lp-view, .app-header, .editor-pane, .resizer, .preview-top-banner, .app-statusbar {
     display: none !important;
   }
 
   /* プレビュー領域を用紙全体に展開 */
-  .app-body, .preview-pane, .preview-scroll-wrapper {
+  #app-view, .app-view, .app-body, .preview-pane, .preview-scroll-wrapper {
     display: block !important;
     width: 100% !important;
     height: auto !important;

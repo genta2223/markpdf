@@ -683,13 +683,65 @@ document.getElementById('btn-print').addEventListener('click', () => {
   window.print();
 });
 
-// ショートカットキー対応 (Ctrl+P で即印刷)
+// ショートカットキー対応 (エディタ表示中のみ Ctrl+P で即印刷)
 window.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+  if (document.documentElement.classList.contains('route-app') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
     e.preventDefault();
     window.print();
   }
 });
+
+// --- URLハッシュによるビュー切り替え（#lp-view ⇔ #app） ---
+function isAppRoute() {
+  const h = window.location.hash;
+  return h === '#app' || h.startsWith('#app');
+}
+
+function syncRouteView() {
+  if (isAppRoute()) {
+    document.documentElement.className = 'route-app';
+    requestAnimationFrame(() => {
+      updatePreviewScale();
+    });
+  } else {
+    document.documentElement.className = 'route-lp';
+    window.scrollTo(0, 0);
+  }
+}
+
+window.addEventListener('hashchange', syncRouteView);
+window.addEventListener('popstate', syncRouteView);
+
+// LP 内の「今すぐ使ってみる」ボタン群 → #app へ切り替え
+document.querySelectorAll('.js-open-app').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    window.location.hash = '#app';
+    syncRouteView();
+  });
+});
+
+// LP 内のセクションスクロールリンク（URLハッシュを汚さずスムーズ移動）
+document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.getAttribute('data-scroll-target');
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// エディタヘッダーの「❓ 使い方」ボタン → LP画面（ハッシュなし）へ戻る
+const btnOpenLp = document.getElementById('btn-open-lp');
+if (btnOpenLp) {
+  btnOpenLp.addEventListener('click', () => {
+    window.location.hash = '';
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    }
+    syncRouteView();
+  });
+}
 
 // --- 12. 左右ペインのスプリッター（幅リサイズ）＆ プレビュー自動フィット縮小 ---
 let isResizing = false;
@@ -702,6 +754,7 @@ const A4_BASE_WIDTH_PX = 210 * (96 / 25.4); // 210mm ≒ 793.7px
  */
 function updatePreviewScale() {
   if (!previewScrollWrapper || !previewPage) return;
+  if (previewScrollWrapper.clientWidth === 0) return; // LP表示中（非表示状態）はスキップ
   const horizontalPadding = 32; // 左右16pxずつの余白
   const availableWidth = Math.max(160, previewScrollWrapper.clientWidth - horizontalPadding);
   const scale = availableWidth < A4_BASE_WIDTH_PX ? (availableWidth / A4_BASE_WIDTH_PX) : 1;
@@ -784,6 +837,7 @@ async function initApp() {
 
   updateImageTray();
   renderMarkdown();
+  syncRouteView();
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
