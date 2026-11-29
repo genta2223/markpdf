@@ -681,18 +681,11 @@ themeSelect.addEventListener('change', () => {
 // --- PDF ハイブリッド出力（PCはベクター印刷 / スマホ・アプリ内ブラウザは直接PDFダウンロード） ---
 const btnPrint = document.getElementById('btn-print');
 const inAppBanner = document.getElementById('inapp-browser-banner');
+const inAppBannerText = document.getElementById('inapp-banner-text') || document.querySelector('.inapp-banner-text');
 const btnCloseInAppBanner = document.getElementById('btn-close-inapp-banner');
 const appToast = document.getElementById('app-toast');
 let isGeneratingPdf = false;
 let toastTimer = null;
-
-/**
- * X / LINE / Instagram / Facebook 等の SNS・アプリ内ブラウザ（WebView）判定
- */
-function isInAppBrowser() {
-  const ua = navigator.userAgent || '';
-  return /(Line\/|Instagram|FBAN|FBAV|FB_IAB|Twitter|X-Client|MicroMessenger|BytedanceWebview|TikTok|Slack|Discord|;\s*wv\))/i.test(ua);
-}
 
 /**
  * iOS（iPhone / iPad / iPod、iPadOS デスクトップモード含む）判定
@@ -700,6 +693,66 @@ function isInAppBrowser() {
 function isIOSDevice() {
   const ua = navigator.userAgent || '';
   return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * SNS・アプリ内ブラウザ（WebView）の種別を判定する
+ * @returns {'x' | 'line' | 'other' | null}
+ */
+function detectInAppBrowserType(uaOverride, referrerOverride) {
+  const ua = typeof uaOverride === 'string' ? uaOverride : (navigator.userAgent || '');
+  const ref = typeof referrerOverride === 'string' ? referrerOverride : (document.referrer || '');
+
+  // 1. LINE アプリ内ブラウザ（Android 版 LINE は '; wv)' も含むため最優先で判定）
+  if (/Line\//i.test(ua)) {
+    return 'line';
+  }
+
+  // 2. Instagram / Facebook / TikTok / WeChat / Slack / Discord 等の明示的アプリ内ブラウザ
+  if (/(Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|BytedanceWebview|TikTok|musical_ly|Slack|Discord)/i.test(ua)) {
+    return 'other';
+  }
+
+  // 3. X（Twitter）アプリ内ブラウザ（明示UA、com.twitter.android、X-Client 等）
+  if (/(Twitter|TwitterAndroid|com\.twitter\.android|X-Client)/i.test(ua)) {
+    return 'x';
+  }
+
+  // Android 汎用 WebView（; wv）または iOS アプリ内 WKWebView（Safari/ 等の通常ブラウザ識別子がない状態）
+  const isAndroidWebView = /;\s*wv\)|\bwv\b/i.test(ua) && /Android/i.test(ua);
+  const isIOSBareWebView = (/iPhone|iPad|iPod/i.test(ua)) &&
+    /AppleWebKit/i.test(ua) &&
+    !/(Safari\/|CriOS\/|FxiOS\/|EdgiOS\/|OPiOS\/)/i.test(ua);
+
+  if (isAndroidWebView || isIOSBareWebView) {
+    // リファラが t.co / x.com / twitter.com の場合は X アプリ内 WebView と判定
+    if (/\/\/(t\.co|([a-z0-9-]+\.)?(twitter|x)\.com)(\/|$)/i.test(ref)) {
+      return 'x';
+    }
+    return 'other';
+  }
+
+  return null;
+}
+
+/**
+ * X / LINE / Instagram / Facebook 等の SNS・アプリ内ブラウザ（WebView）判定
+ */
+function isInAppBrowser() {
+  return detectInAppBrowserType() !== null;
+}
+
+/**
+ * アプリ内ブラウザ種別に応じた最適な案内メッセージを返す
+ */
+function getInAppBrowserMessage(appType) {
+  if (appType === 'x') {
+    return '💡 X内ブラウザではPDF保存が制限される場合があります。画面下のURL欄横「⋮」→「ブラウザで開く」をおすすめします';
+  }
+  if (appType === 'line') {
+    return '💡 LINE内ブラウザではPDF保存が制限される場合があります。画面右下の「⋮」→「デフォルトのブラウザで開く」をおすすめします';
+  }
+  return '💡 アプリ内ブラウザではPDF保存が制限される場合があります。メニュー（⋮ や共有）から「Chrome / Safari で開く」をおすすめします';
 }
 
 /**
@@ -724,11 +777,15 @@ function showToast(message, durationMs = 5500) {
 }
 
 /**
- * SNS アプリ内ブラウザ検知時に画面上部の控えめな案内バナーを表示する
+ * SNS アプリ内ブラウザ検知時にアプリ別の最適な案内文で上部バナーを表示する
  */
 function initInAppBrowserNotice() {
   if (!inAppBanner) return;
-  if (isInAppBrowser()) {
+  const appType = detectInAppBrowserType();
+  if (appType) {
+    if (inAppBannerText) {
+      inAppBannerText.textContent = getInAppBrowserMessage(appType);
+    }
     inAppBanner.hidden = false;
   }
   if (btnCloseInAppBanner) {
